@@ -1,0 +1,39 @@
+stages:
+  - install
+  - lint
+  - security
+  - test
+
+image: python:3.11
+
+before_script:
+  - python -m pip install --upgrade pip
+
+install_dependencies:
+  stage: install
+  script:
+    - pip install -r requirements.txt
+
+lint:
+  stage: lint
+  script:
+    - pip install flake8
+    - flake8 app.py
+
+static_analysis:
+  stage: security
+  script:
+    - pip install bandit
+    - bandit -r app.py
+
+dependency_check:
+  stage: security
+  script:
+    - pip install safety
+    - safety check -r requirements.txt
+
+tests:
+  stage: test
+  script:
+    - pip install pytest flask
+    - pytest
